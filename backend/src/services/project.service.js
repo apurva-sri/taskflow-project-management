@@ -25,7 +25,6 @@ export const createProject = async (data, managerId) => {
   });
 };
 
-
 export const getProjects = async (user) => {
   if (user.role === "MANAGER") {
     return prisma.project.findMany({
@@ -52,7 +51,6 @@ export const getProjects = async (user) => {
     },
   });
 };
-
 
 export const addProjectMember = async (projectId, userId) => {
   const project = await prisma.project.findUnique({
@@ -118,4 +116,86 @@ export const removeProjectMember = async (projectId, userId) => {
   ]);
 
   return { projectId, userId };
+};
+
+export const getProjectById = async (projectId, user) => {
+  const project = await prisma.project.findFirst({
+    where: {
+      id: projectId,
+      ...(user.role === "MEMBER"
+        ? {
+            isArchived: false,
+            members: {
+              some: {
+                userId: user.id,
+              },
+            },
+          }
+        : {}),
+    },
+  });
+
+  if (!project) {
+    throw new Error("PROJECT_NOT_FOUND");
+  }
+
+  return project;
+};
+
+export const updateProject = async (projectId, data) => {
+  const project = await prisma.project.findUnique({
+    where: { id: projectId },
+    select: { id: true },
+  });
+
+  if (!project) {
+    throw new Error("PROJECT_NOT_FOUND");
+  }
+
+  return prisma.project.update({
+    where: { id: projectId },
+    data,
+  });
+};
+
+export const archiveProject = async (projectId) => {
+  const project = await prisma.project.findUnique({
+    where: { id: projectId },
+  });
+
+  if (!project) {
+    throw new Error("PROJECT_NOT_FOUND");
+  }
+
+  if (project.isArchived) {
+    throw new Error("PROJECT_ALREADY_ARCHIVED");
+  }
+
+  return prisma.project.update({
+    where: { id: projectId },
+    data: {
+      isArchived: true,
+    },
+  });
+};
+
+export const restoreProject = async (projectId) => {
+  const project = await prisma.project.findUnique({
+    where: { id: projectId },
+  });
+
+  if (!project) {
+    throw new Error("PROJECT_NOT_FOUND");
+  }
+
+  if (!project.isArchived) {
+    throw new Error("PROJECT_NOT_ARCHIVED");
+  }
+
+  return prisma.project.update({
+    where: { id: projectId },
+    data: {
+      isArchived: false,
+    },
+  });
 };
