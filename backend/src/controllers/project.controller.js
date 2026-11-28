@@ -42,3 +42,22 @@ export const createProject = async (req, res) => {
     });
   }
 };
+
+export const getProjects = async (req, res) => {
+  try {
+    const projects = await projectService.getProjects(req.user);
+
+    return res.status(200).json({
+      success: true,
+      count: projects.length,
+      projects,
+    });
+  } catch (error) {
+    console.error("Get projects error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};

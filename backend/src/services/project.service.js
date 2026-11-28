@@ -24,3 +24,98 @@ export const createProject = async (data, managerId) => {
     return project;
   });
 };
+
+
+export const getProjects = async (user) => {
+  if (user.role === "MANAGER") {
+    return prisma.project.findMany({
+      where: {
+        isArchived: false,
+      },
+      orderBy: {
+        updatedAt: "desc",
+      },
+    });
+  }
+
+  return prisma.project.findMany({
+    where: {
+      isArchived: false,
+      members: {
+        some: {
+          userId: user.id,
+        },
+      },
+    },
+    orderBy: {
+      updatedAt: "desc",
+    },
+  });
+};
+
+
+export const addProjectMember = async (projectId, userId) => {
+  const project = await prisma.project.findUnique({
+    where: { id: projectId },
+    select: { id: true },
+  });
+
+  if (!project) {
+    throw new Error("PROJECT_NOT_FOUND");
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true },
+  });
+
+  if (!user) {
+    throw new Error("USER_NOT_FOUND");
+  }
+
+  const membership = await prisma.projectMember.create({
+    data: {
+      projectId,
+      userId,
+    },
+  });
+
+  return membership;
+};
+
+export const removeProjectMember = async (projectId, userId) => {
+  const membership = await prisma.projectMember.findUnique({
+    where: {
+      projectId_userId: {
+        projectId,
+        userId,
+      },
+    },
+  });
+
+  if (!membership) {
+    throw new Error("MEMBERSHIP_NOT_FOUND");
+  }
+
+  await prisma.$transaction([
+    prisma.taskAssignee.deleteMany({
+      where: {
+        userId,
+        task: {
+          projectId,
+        },
+      },
+    }),
+
+    prisma.projectMember.delete({
+      where: {
+        projectId_userId: {
+          projectId,
+          userId,
+        },
+      },
+    }),
+  ]);
+
+  return { projectId, userId };
+};
