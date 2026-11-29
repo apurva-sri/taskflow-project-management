@@ -44,3 +44,4 @@ export const updateProjectSchema = z
     (data) => Object.keys(data).length > 0,
     "At least one field is required to update a project",
   );
+
