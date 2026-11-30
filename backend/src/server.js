@@ -7,7 +7,10 @@ import prisma from "./config/prisma.js";
 import authRoutes from "./routes/auth.routes.js";
 import projectRoutes from "./routes/project.routes.js";
 import taskRoutes from "./routes/task.routes.js";
-
+import taskListRoutes from "./routes/task-list.routes.js";
+import myTasksRoutes from "./routes/my-tasks.routes.js";
+import bulkTaskRoutes from "./routes/bulk-task.routes.js";
+import taskExportRoutes from "./routes/task-export.routes.js";
 
 const PORT = process.env.PORT || 5000;
 const app = express();
@@ -18,7 +21,10 @@ app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/projects", projectRoutes);
 app.use("/api", taskRoutes);
-
+app.use("/api", taskListRoutes);
+app.use("/api", myTasksRoutes);
+app.use("/api", bulkTaskRoutes);
+app.use("/api", taskExportRoutes);
 
 app.get("/api/health", async (req, res) => {
   try {
