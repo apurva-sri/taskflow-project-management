@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Plus, FolderKanban, Pencil, Archive, RotateCcw } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
@@ -250,7 +251,12 @@ const Projects = () => {
                   {project.key}
                 </div>
 
-                <h2 className="mt-1 text-lg font-semibold">{project.name}</h2>
+                <Link
+                  to={`/projects/${project.id}`}
+                  className="mt-1 block text-lg font-semibold hover:underline"
+                >
+                  {project.name}
+                </Link>
 
                 <p className="mt-2 min-h-10 text-sm leading-6 text-neutral-500">
                   {project.description || "No description provided."}
@@ -258,10 +264,18 @@ const Projects = () => {
               </div>
 
               <div className="mt-5 flex items-center justify-between border-t border-neutral-100 pt-4">
-                <div className="text-xs text-neutral-500">
-                  {project.members?.length != null
-                    ? `${project.members.length} members`
-                    : ""}
+                <div className="flex items-center gap-3 text-xs text-neutral-500">
+                  <span>
+                    {project.members?.length != null
+                      ? `${project.members.length} members`
+                      : ""}
+                  </span>
+                  <Link
+                    to={`/projects/${project.id}`}
+                    className="font-medium text-neutral-900 hover:underline"
+                  >
+                    Open →
+                  </Link>
                 </div>
 
                 {isManager && (

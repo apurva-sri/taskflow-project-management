@@ -7,6 +7,11 @@ export const getProjects = async (archived = false) => {
   return data;
 };
 
+export const getProjectById = async (projectId) => {
+  const { data } = await api.get(`/projects/${projectId}`);
+  return data;
+};
+
 export const createProject = async (projectData) => {
   const { data } = await api.post("/projects", projectData);
   return data;
@@ -24,5 +29,15 @@ export const archiveProject = async (projectId) => {
 
 export const restoreProject = async (projectId) => {
   const { data } = await api.patch(`/projects/${projectId}/restore`);
+  return data;
+};
+
+export const addProjectMember = async (projectId, userId) => {
+  const { data } = await api.post(`/projects/${projectId}/members`, { userId });
+  return data;
+};
+
+export const removeProjectMember = async (projectId, userId) => {
+  const { data } = await api.delete(`/projects/${projectId}/members/${userId}`);
   return data;
 };

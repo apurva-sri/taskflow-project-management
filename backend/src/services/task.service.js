@@ -129,6 +129,14 @@ export async function getTask(taskId, user) {
   return prisma.task.findFirst({
     where: { id: taskId, deletedAt: null },
     include: {
+      project: {
+        select: {
+          id: true,
+          key: true,
+          name: true,
+          isArchived: true,
+        },
+      },
       assignees: {
         include: {
           user: {
@@ -216,15 +224,15 @@ const ALLOWED_TRANSITIONS = {
 export async function changeTaskStatus(taskId, newStatus, user) {
   const task = await ensureTaskAccess(taskId, user);
 
-  if (
-    task.status === "BLOCKED" &&
-    ["IN_PROGRESS", "IN_REVIEW"].includes(newStatus)
-  ) {
-    throw new Error("INVALID_UNBLOCK_TRANSITION");
-  }
-
   if (task.status === newStatus) {
     throw new Error("STATUS_UNCHANGED");
+  }
+
+  if (
+    task.status === "BLOCKED" &&
+    !["IN_PROGRESS", "IN_REVIEW"].includes(newStatus)
+  ) {
+    throw new Error("INVALID_UNBLOCK_TRANSITION");
   }
 
   // Blocking can only be done from In Progress or In Review.

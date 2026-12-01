@@ -31,6 +31,14 @@ export const getProjects = async (user, { archived = false } = {}) => {
       where: {
         isArchived: archived,
       },
+      include: {
+        members: {
+          select: {
+            id: true,
+            userId: true,
+          },
+        },
+      },
       orderBy: {
         updatedAt: "desc",
       },
@@ -43,6 +51,14 @@ export const getProjects = async (user, { archived = false } = {}) => {
       members: {
         some: {
           userId: user.id,
+        },
+      },
+    },
+    include: {
+      members: {
+        select: {
+          id: true,
+          userId: true,
         },
       },
     },
@@ -75,6 +91,16 @@ export const addProjectMember = async (projectId, userId) => {
     data: {
       projectId,
       userId,
+    },
+    include: {
+      user: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: true,
+        },
+      },
     },
   });
 
@@ -132,6 +158,31 @@ export const getProjectById = async (projectId, user) => {
             },
           }
         : {}),
+    },
+    include: {
+      owner: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: true,
+        },
+      },
+      members: {
+        include: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              role: true,
+            },
+          },
+        },
+        orderBy: {
+          joinedAt: "asc",
+        },
+      },
     },
   });
 

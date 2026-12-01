@@ -5,6 +5,8 @@ import Dashboard from "../pages/Dashboard";
 import ProtectedRoute from "./ProtectedRoute";
 import AppLayout from "../components/layout/AppLayout";
 import Projects from "../pages/Projects";
+import ProjectDetails from "../pages/ProjectDetails";
+import TaskDetails from "../pages/TaskDetails";
 
 const DashboardWithLayout = () => (
   <AppLayout>
@@ -18,6 +20,18 @@ const ProjectsWithLayout = () => (
   </AppLayout>
 );
 
+const ProjectDetailsWithLayout = () => (
+  <AppLayout>
+    <ProjectDetails />
+  </AppLayout>
+);
+
+const TaskDetailsWithLayout = () => (
+  <AppLayout>
+    <TaskDetails />
+  </AppLayout>
+);
+
 const AppRoutes = () => {
   return (
     <Routes>
@@ -26,6 +40,11 @@ const AppRoutes = () => {
       <Route element={<ProtectedRoute />}>
         <Route path="/" element={<DashboardWithLayout />} />
         <Route path="/projects" element={<ProjectsWithLayout />} />
+        <Route
+          path="/projects/:projectId"
+          element={<ProjectDetailsWithLayout />}
+        />
+        <Route path="/tasks/:taskId" element={<TaskDetailsWithLayout />} />
       </Route>
 
       <Route path="*" element={<div>404 - Page not found</div>} />
