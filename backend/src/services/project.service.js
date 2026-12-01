@@ -25,11 +25,11 @@ export const createProject = async (data, managerId) => {
   });
 };
 
-export const getProjects = async (user) => {
+export const getProjects = async (user, { archived = false } = {}) => {
   if (user.role === "MANAGER") {
     return prisma.project.findMany({
       where: {
-        isArchived: false,
+        isArchived: archived,
       },
       orderBy: {
         updatedAt: "desc",

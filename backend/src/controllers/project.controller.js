@@ -48,7 +48,8 @@ export const createProject = async (req, res) => {
 
 export const getProjects = async (req, res) => {
   try {
-    const projects = await projectService.getProjects(req.user);
+    const archived = req.query.archived === "true";
+    const projects = await projectService.getProjects(req.user, { archived });
 
     return res.status(200).json({
       success: true,
