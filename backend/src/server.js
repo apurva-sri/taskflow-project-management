@@ -11,6 +11,10 @@ import taskListRoutes from "./routes/task-list.routes.js";
 import myTasksRoutes from "./routes/my-tasks.routes.js";
 import bulkTaskRoutes from "./routes/bulk-task.routes.js";
 import taskExportRoutes from "./routes/task-export.routes.js";
+import dashboardRoutes from "./routes/dashboard.routes.js";
+import historyRoutes from "./routes/history.routes.js";
+import commentRoutes from "./routes/comment.routes.js";
+import alertRoutes from "./routes/alert.routes.js";
 
 const PORT = process.env.PORT || 5000;
 const app = express();
@@ -20,11 +24,15 @@ app.use(express.json());
 
 app.use("/api/auth", authRoutes);
 app.use("/api/projects", projectRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 app.use("/api", taskRoutes);
 app.use("/api", taskListRoutes);
 app.use("/api", myTasksRoutes);
 app.use("/api", bulkTaskRoutes);
 app.use("/api", taskExportRoutes);
+app.use("/api", historyRoutes);
+app.use("/api", commentRoutes);
+app.use("/api", alertRoutes);
 
 app.get("/api/health", async (req, res) => {
   try {

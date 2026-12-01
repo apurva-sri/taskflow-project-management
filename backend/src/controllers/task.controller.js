@@ -57,7 +57,7 @@ export const createTask = async (req, res) => {
     const task = await taskService.createTask(
       req.params.projectId,
       parsed.data,
-      req.user.id,
+      req.user,
     );
 
     return res.status(201).json({

@@ -202,7 +202,7 @@ model TaskHistory {
 
   createdAt DateTime @default(now())
 
-  task  Task  @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  task  Task  @relation(fields: [taskId], references: [id], onDelete: Restrict)
   actor User? @relation("HistoryActor", fields: [actorId], references: [id], onDelete: SetNull)
 
   @@index([taskId, createdAt])

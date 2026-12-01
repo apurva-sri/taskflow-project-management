@@ -56,12 +56,14 @@ async function addHistory(tx, data) {
 }
 
 // CREATE TASK
-export async function createTask(projectId, data, userId) {
+export async function createTask(projectId, data, user) {
   const project = await prisma.project.findFirst({
     where: {
       id: projectId,
       isArchived: false,
-      members: { some: { userId } },
+      ...(user.role === "MEMBER"
+        ? { members: { some: { userId: user.id } } }
+        : {}),
     },
   });
 
@@ -75,14 +77,14 @@ export async function createTask(projectId, data, userId) {
         description: data.description,
         priority: data.priority,
         dueDate: data.dueDate ? new Date(data.dueDate) : null,
-        createdById: userId,
+        createdById: user.id,
       },
       select: taskSelect,
     });
 
     await addHistory(tx, {
       taskId: task.id,
-      actorId: userId,
+      actorId: user.id,
       eventType: "TASK_CREATED",
       metadata: {
         title: task.title,
@@ -214,7 +216,10 @@ const ALLOWED_TRANSITIONS = {
 export async function changeTaskStatus(taskId, newStatus, user) {
   const task = await ensureTaskAccess(taskId, user);
 
-  if (task.status === "BLOCKED" && ["IN_PROGRESS", "IN_REVIEW"].includes(newStatus)) {
+  if (
+    task.status === "BLOCKED" &&
+    ["IN_PROGRESS", "IN_REVIEW"].includes(newStatus)
+  ) {
     throw new Error("INVALID_UNBLOCK_TRANSITION");
   }
 
@@ -295,7 +300,6 @@ export async function changeTaskStatus(taskId, newStatus, user) {
     return updated;
   });
 }
-
 
 // ASSIGN USERS
 export async function assignUsers(taskId, userIds, user) {
@@ -415,7 +419,6 @@ export async function addDependency(taskId, blockedByTaskId, user) {
   return dependency;
 }
 
-
 // REMOVE DEPENDENCY
 export async function removeDependency(taskId, blockedByTaskId, user) {
   await ensureTaskAccess(taskId, user);
@@ -427,7 +430,6 @@ export async function removeDependency(taskId, blockedByTaskId, user) {
     },
   });
 }
-
 
 // DELETE TASK (SOFT DELETE)
 export async function deleteTask(taskId, user) {
