@@ -1,4 +1,5 @@
 import { changeTaskStatus, assignUsers, updateTask } from "./task.service.js";
+import { getTaskErrorMessage } from "../utils/taskErrors.js";
 
 export async function bulkUpdateTasks(taskIds, action, user) {
   const uniqueIds = [...new Set(taskIds)];
@@ -34,7 +35,7 @@ export async function bulkUpdateTasks(taskIds, action, user) {
         return {
           taskId,
           success: false,
-          reason: error.message || "Operation failed",
+          reason: getTaskErrorMessage(error.message),
         };
       }
     }),

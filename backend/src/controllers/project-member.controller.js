@@ -59,7 +59,11 @@ export const addMember = async (req, res) => {
 
 export const removeMember = async (req, res) => {
   try {
-    await projectService.removeProjectMember(req.params.id, req.params.userId);
+    await projectService.removeProjectMember(
+      req.params.id,
+      req.params.userId,
+      req.user.id,
+    );
 
     return res.status(200).json({
       success: true,

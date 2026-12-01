@@ -192,6 +192,7 @@ const ProjectDetails = () => {
         refreshProject(),
         !project.isArchived ? refreshTasks() : Promise.resolve(),
       ]);
+      window.dispatchEvent(new Event("taskflow:alerts-changed"));
     } catch (err) {
       setMemberError(getApiErrorMessage(err, "Failed to remove member."));
     } finally {
@@ -258,6 +259,7 @@ const ProjectDetails = () => {
     try {
       await changeTaskStatus(taskId, nextStatus);
       await refreshTasks();
+      window.dispatchEvent(new Event("taskflow:alerts-changed"));
     } catch (err) {
       setActionError(getApiErrorMessage(err, "Unable to update task status."));
     }
@@ -295,6 +297,7 @@ const ProjectDetails = () => {
       await assignTaskUsers(assigningTask.id, assignUserIds);
       setAssigningTask(null);
       await refreshTasks();
+      window.dispatchEvent(new Event("taskflow:alerts-changed"));
     } catch (err) {
       setAssignError(getApiErrorMessage(err, "Unable to update assignees."));
     } finally {
@@ -358,6 +361,21 @@ const ProjectDetails = () => {
             <p className="mt-2 max-w-2xl text-sm text-neutral-500">
               {project.description || "No description provided."}
             </p>
+
+            <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-neutral-500">
+              {project.owner && (
+                <span>
+                  Owner:{" "}
+                  <strong className="font-medium text-neutral-800">
+                    {project.owner.name}
+                  </strong>{" "}
+                  ({project.owner.email})
+                </span>
+              )}
+              <span>
+                {members.length} {members.length === 1 ? "member" : "members"}
+              </span>
+            </div>
           </div>
 
           {!project.isArchived && (

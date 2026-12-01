@@ -51,8 +51,8 @@ const statConfig = [
     icon: CalendarDays,
   },
   {
-    key: "completedTasks",
-    label: "Completed Tasks",
+    key: "completedThisWeek",
+    label: "Completed This Week",
     icon: CheckCircle2,
   },
 ];

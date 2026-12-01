@@ -13,8 +13,8 @@ export async function getDashboard(user) {
   const endOfWeek = new Date(startOfToday);
   endOfWeek.setDate(endOfWeek.getDate() + 7);
 
-  const eightWeeksAgo = new Date(startOfToday);
-  eightWeeksAgo.setDate(eightWeeksAgo.getDate() - 56);
+  const eightWeeksAgo = new Date(weekStart);
+  eightWeeksAgo.setDate(eightWeeksAgo.getDate() - 7 * 7);
 
   const projectFilter = {
     isArchived: false,
@@ -77,23 +77,23 @@ export async function getDashboard(user) {
     select: { createdAt: true },
   });
 
-  // Create weekly buckets, oldest to newest.
+  // Create 8 Monday-aligned weekly buckets, oldest to newest (ending with current week).
   const completionTrend = [];
 
   for (let week = 7; week >= 0; week--) {
-    const weekStart = new Date(startOfToday);
-    weekStart.setDate(weekStart.getDate() - week * 7);
-    weekStart.setHours(0, 0, 0, 0);
+    const bucketStart = new Date(weekStart);
+    bucketStart.setDate(bucketStart.getDate() - week * 7);
+    bucketStart.setHours(0, 0, 0, 0);
 
-    const weekEnd = new Date(weekStart);
-    weekEnd.setDate(weekEnd.getDate() + 7);
+    const bucketEnd = new Date(bucketStart);
+    bucketEnd.setDate(bucketEnd.getDate() + 7);
 
     const count = completedEvents.filter(
-      (event) => event.createdAt >= weekStart && event.createdAt < weekEnd,
+      (event) => event.createdAt >= bucketStart && event.createdAt < bucketEnd,
     ).length;
 
     completionTrend.push({
-      weekStart: weekStart.toISOString(),
+      weekStart: bucketStart.toISOString(),
       completed: count,
     });
   }

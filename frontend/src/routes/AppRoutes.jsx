@@ -7,6 +7,9 @@ import AppLayout from "../components/layout/AppLayout";
 import Projects from "../pages/Projects";
 import ProjectDetails from "../pages/ProjectDetails";
 import TaskDetails from "../pages/TaskDetails";
+import Tasks from "../pages/Tasks";
+import MyTasks from "../pages/MyTasks";
+import Alerts from "../pages/Alerts";
 
 const DashboardWithLayout = () => (
   <AppLayout>
@@ -32,6 +35,24 @@ const TaskDetailsWithLayout = () => (
   </AppLayout>
 );
 
+const TasksWithLayout = () => (
+  <AppLayout>
+    <Tasks />
+  </AppLayout>
+);
+
+const MyTasksWithLayout = () => (
+  <AppLayout>
+    <MyTasks />
+  </AppLayout>
+);
+
+const AlertsWithLayout = () => (
+  <AppLayout>
+    <Alerts />
+  </AppLayout>
+);
+
 const AppRoutes = () => {
   return (
     <Routes>
@@ -44,7 +65,10 @@ const AppRoutes = () => {
           path="/projects/:projectId"
           element={<ProjectDetailsWithLayout />}
         />
+        <Route path="/tasks" element={<TasksWithLayout />} />
         <Route path="/tasks/:taskId" element={<TaskDetailsWithLayout />} />
+        <Route path="/my-tasks" element={<MyTasksWithLayout />} />
+        <Route path="/alerts" element={<AlertsWithLayout />} />
       </Route>
 
       <Route path="*" element={<div>404 - Page not found</div>} />

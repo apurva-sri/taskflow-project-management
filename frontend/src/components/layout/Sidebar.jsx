@@ -1,5 +1,15 @@
-import { NavLink } from "react-router-dom";
-import { LayoutDashboard, FolderKanban, ListTodo, X } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { NavLink, useLocation } from "react-router-dom";
+import {
+  Bell,
+  FolderKanban,
+  LayoutDashboard,
+  ListChecks,
+  ListTodo,
+  X,
+} from "lucide-react";
+
+import { getAlerts } from "../../api/alert.api";
 
 const navigation = [
   {
@@ -13,13 +23,52 @@ const navigation = [
     icon: FolderKanban,
   },
   {
+    name: "All Tasks",
+    path: "/tasks",
+    icon: ListChecks,
+  },
+  {
     name: "My Tasks",
     path: "/my-tasks",
     icon: ListTodo,
   },
+  {
+    name: "Overdue Alerts",
+    path: "/alerts",
+    icon: Bell,
+    showBadge: true,
+  },
 ];
 
 const Sidebar = ({ mobileOpen, closeSidebar }) => {
+  const location = useLocation();
+  const [alertCount, setAlertCount] = useState(0);
+
+  const loadAlertCount = useCallback(async () => {
+    try {
+      const res = await getAlerts();
+      setAlertCount(res.count ?? res.alerts?.length ?? 0);
+    } catch {
+      // Keep sidebar resilient if alerts request fails transiently.
+    }
+  }, []);
+
+  useEffect(() => {
+    loadAlertCount();
+  }, [loadAlertCount, location.pathname]);
+
+  useEffect(() => {
+    const handleAlertsChanged = () => {
+      loadAlertCount();
+    };
+    window.addEventListener("taskflow:alerts-changed", handleAlertsChanged);
+    return () => {
+      window.removeEventListener(
+        "taskflow:alerts-changed",
+        handleAlertsChanged,
+      );
+    };
+  }, [loadAlertCount]);
   return (
     <>
       {mobileOpen && (
@@ -59,22 +108,29 @@ const Sidebar = ({ mobileOpen, closeSidebar }) => {
             Workspace
           </p>
 
-          {navigation.map(({ name, path, icon: Icon }) => (
+          {navigation.map(({ name, path, icon: Icon, showBadge }) => (
             <NavLink
               key={path}
               to={path}
               onClick={closeSidebar}
               end={path === "/"}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2.5 text-sm transition ${
+                `flex items-center justify-between gap-3 px-3 py-2.5 text-sm transition ${
                   isActive
                     ? "bg-neutral-100 font-medium text-neutral-900"
                     : "text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900"
                 }`
               }
             >
-              <Icon size={18} />
-              {name}
+              <span className="flex items-center gap-3">
+                <Icon size={18} />
+                {name}
+              </span>
+              {showBadge && alertCount > 0 && (
+                <span className="rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-semibold text-white">
+                  {alertCount}
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>

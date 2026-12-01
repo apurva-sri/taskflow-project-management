@@ -42,7 +42,7 @@ import {
   toIsoDueDate,
 } from "../utils/taskHelpers";
 
-const formatHistoryEvent = (entry) => {
+const formatHistoryEvent = (entry, memberNameById, commentById) => {
   const actor = entry.actor?.name || "System";
 
   switch (entry.eventType) {
@@ -51,22 +51,31 @@ const formatHistoryEvent = (entry) => {
     case "STATUS_CHANGED":
       return `${actor} changed status from ${STATUS_LABELS[entry.oldValue] ?? entry.oldValue} to ${STATUS_LABELS[entry.newValue] ?? entry.newValue}`;
     case "FIELD_CHANGED": {
-      const oldVal =
-        entry.field === "dueDate"
-          ? formatDate(entry.oldValue)
-          : entry.oldValue || "empty";
-      const newVal =
-        entry.field === "dueDate"
-          ? formatDate(entry.newValue)
-          : entry.newValue || "empty";
-      return `${actor} updated ${entry.field} (${oldVal} → ${newVal})`;
+      const formatFieldValue = (val) => {
+        if (entry.field === "dueDate") return formatDate(val);
+        if (entry.field === "priority") return PRIORITY_LABELS[val] ?? val ?? "empty";
+        return val || "empty";
+      };
+      return `${actor} updated ${entry.field} (${formatFieldValue(entry.oldValue)} → ${formatFieldValue(entry.newValue)})`;
     }
-    case "ASSIGNED":
-      return `${actor} assigned a member`;
-    case "UNASSIGNED":
-      return `${actor} unassigned a member`;
-    case "COMMENT_ADDED":
-      return `${actor} added a comment`;
+    case "ASSIGNED": {
+      const targetName = memberNameById[entry.metadata?.userId];
+      return targetName
+        ? `${actor} assigned ${targetName}`
+        : `${actor} assigned a member`;
+    }
+    case "UNASSIGNED": {
+      const targetName = memberNameById[entry.metadata?.userId];
+      return targetName
+        ? `${actor} unassigned ${targetName}`
+        : `${actor} unassigned a member`;
+    }
+    case "COMMENT_ADDED": {
+      const comment = commentById[entry.metadata?.commentId];
+      return comment
+        ? `${actor} commented: "${comment.content}"`
+        : `${actor} added a comment`;
+    }
     case "TASK_DELETED":
       return `${actor} deleted this task`;
     default:
@@ -180,6 +189,26 @@ const TaskDetails = () => {
     );
   };
 
+  const memberNameById = useMemo(() => {
+    const map = {};
+    for (const m of projectMembers) {
+      if (m.userId && m.user?.name) {
+        map[m.userId] = m.user.name;
+      }
+    }
+    return map;
+  }, [projectMembers]);
+
+  const commentById = useMemo(() => {
+    const map = {};
+    for (const c of comments) {
+      if (c.id) {
+        map[c.id] = c;
+      }
+    }
+    return map;
+  }, [comments]);
+
   const availableBlockers = useMemo(() => {
     const existingIds = new Set(
       (task?.dependencies ?? []).map((d) => d.blockedByTaskId),
@@ -204,6 +233,7 @@ const TaskDetails = () => {
       });
       await refreshTaskAndHistory();
       setDetailsSuccess("Task details saved.");
+      window.dispatchEvent(new Event("taskflow:alerts-changed"));
     } catch (err) {
       setActionError(getApiErrorMessage(err, "Unable to update task."));
     } finally {
@@ -218,6 +248,7 @@ const TaskDetails = () => {
     try {
       await changeTaskStatus(taskId, nextStatus);
       await refreshTaskAndHistory();
+      window.dispatchEvent(new Event("taskflow:alerts-changed"));
     } catch (err) {
       setActionError(getApiErrorMessage(err, "Unable to change status."));
     } finally {
@@ -241,6 +272,7 @@ const TaskDetails = () => {
     try {
       await assignTaskUsers(taskId, selectedAssignees);
       await refreshTaskAndHistory();
+      window.dispatchEvent(new Event("taskflow:alerts-changed"));
     } catch (err) {
       setActionError(getApiErrorMessage(err, "Unable to update assignees."));
     } finally {
@@ -314,6 +346,7 @@ const TaskDetails = () => {
 
     try {
       await deleteTask(taskId);
+      window.dispatchEvent(new Event("taskflow:alerts-changed"));
       navigate(`/projects/${task.projectId}`, { replace: true });
     } catch (err) {
       setActionError(getApiErrorMessage(err, "Unable to delete task."));
@@ -441,9 +474,10 @@ const TaskDetails = () => {
                 minLength={2}
                 maxLength={200}
                 value={form.title}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, title: e.target.value }))
-                }
+                onChange={(e) => {
+                  setDetailsSuccess("");
+                  setForm((prev) => ({ ...prev, title: e.target.value }));
+                }}
                 className="w-full border border-neutral-300 px-3 py-2.5 text-sm outline-none focus:border-neutral-900"
               />
             </div>
@@ -460,9 +494,10 @@ const TaskDetails = () => {
                 rows={4}
                 maxLength={5000}
                 value={form.description}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, description: e.target.value }))
-                }
+                onChange={(e) => {
+                  setDetailsSuccess("");
+                  setForm((prev) => ({ ...prev, description: e.target.value }));
+                }}
                 placeholder="Add context or acceptance criteria..."
                 className="w-full resize-y border border-neutral-300 px-3 py-2.5 text-sm outline-none focus:border-neutral-900"
               />
@@ -479,9 +514,10 @@ const TaskDetails = () => {
                 <select
                   id="detail-priority"
                   value={form.priority}
-                  onChange={(e) =>
-                    setForm((prev) => ({ ...prev, priority: e.target.value }))
-                  }
+                  onChange={(e) => {
+                    setDetailsSuccess("");
+                    setForm((prev) => ({ ...prev, priority: e.target.value }));
+                  }}
                   className="w-full border border-neutral-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-neutral-900"
                 >
                   {PRIORITY_OPTIONS.map((p) => (
@@ -493,19 +529,34 @@ const TaskDetails = () => {
               </div>
 
               <div>
-                <label
-                  htmlFor="detail-due-date"
-                  className="mb-2 block text-sm font-medium"
-                >
-                  Due Date
-                </label>
+                <div className="mb-2 flex items-center justify-between">
+                  <label
+                    htmlFor="detail-due-date"
+                    className="block text-sm font-medium"
+                  >
+                    Due Date
+                  </label>
+                  {form.dueDate && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDetailsSuccess("");
+                        setForm((prev) => ({ ...prev, dueDate: "" }));
+                      }}
+                      className="text-xs text-neutral-500 hover:text-neutral-900"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
                 <input
                   id="detail-due-date"
                   type="date"
                   value={form.dueDate}
-                  onChange={(e) =>
-                    setForm((prev) => ({ ...prev, dueDate: e.target.value }))
-                  }
+                  onChange={(e) => {
+                    setDetailsSuccess("");
+                    setForm((prev) => ({ ...prev, dueDate: e.target.value }));
+                  }}
                   className="w-full border border-neutral-300 px-3 py-2.5 text-sm outline-none focus:border-neutral-900"
                 />
               </div>
@@ -590,7 +641,7 @@ const TaskDetails = () => {
                     className="flex flex-col justify-between gap-1 py-3 sm:flex-row sm:items-center"
                   >
                     <p className="text-sm text-neutral-700">
-                      {formatHistoryEvent(entry)}
+                      {formatHistoryEvent(entry, memberNameById, commentById)}
                     </p>
                     <span className="text-xs text-neutral-400">
                       {formatDateTime(entry.createdAt)}
@@ -774,11 +825,15 @@ const TaskDetails = () => {
               )}
             </div>
 
-            {task.blockedBy?.length > 0 && (
-              <div className="mt-4 space-y-2 border-t border-neutral-100 pt-4">
-                <p className="text-xs font-medium uppercase tracking-wider text-neutral-400">
-                  Blocking ({task.blockedBy.length})
+            <div className="mt-4 space-y-2 border-t border-neutral-100 pt-4">
+              <p className="text-xs font-medium uppercase tracking-wider text-neutral-400">
+                Blocking ({task.blockedBy?.length ?? 0})
+              </p>
+              {task.blockedBy?.length === 0 ? (
+                <p className="text-xs text-neutral-500">
+                  No tasks blocked by this task.
                 </p>
+              ) : (
                 <ul className="space-y-2">
                   {task.blockedBy.map((dep) => (
                     <li
@@ -799,8 +854,8 @@ const TaskDetails = () => {
                     </li>
                   ))}
                 </ul>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
       </div>

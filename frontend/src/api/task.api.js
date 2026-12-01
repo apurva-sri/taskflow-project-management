@@ -10,6 +10,24 @@ export const listTasks = async (params = {}) => {
   return data;
 };
 
+export const getMyTasks = async (params = {}) => {
+  const { data } = await api.get("/my-tasks", { params });
+  return data;
+};
+
+export const bulkUpdateTasks = async (taskIds, action) => {
+  const { data } = await api.post("/tasks/bulk", { taskIds, action });
+  return data;
+};
+
+export const exportTasksCsv = async (params = {}) => {
+  const response = await api.get("/tasks/export", {
+    params,
+    responseType: "blob",
+  });
+  return response.data;
+};
+
 export const createTask = async (projectId, taskData) => {
   const { data } = await api.post(`/projects/${projectId}/tasks`, taskData);
   return data;

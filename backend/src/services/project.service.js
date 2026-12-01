@@ -26,19 +26,28 @@ export const createProject = async (data, managerId) => {
 };
 
 export const getProjects = async (user, { archived = false } = {}) => {
+  const membersInclude = {
+    members: {
+      select: {
+        id: true,
+        userId: true,
+        user: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          },
+        },
+      },
+    },
+  };
+
   if (user.role === "MANAGER") {
     return prisma.project.findMany({
       where: {
         isArchived: archived,
       },
-      include: {
-        members: {
-          select: {
-            id: true,
-            userId: true,
-          },
-        },
-      },
+      include: membersInclude,
       orderBy: {
         updatedAt: "desc",
       },
@@ -54,14 +63,7 @@ export const getProjects = async (user, { archived = false } = {}) => {
         },
       },
     },
-    include: {
-      members: {
-        select: {
-          id: true,
-          userId: true,
-        },
-      },
-    },
+    include: membersInclude,
     orderBy: {
       updatedAt: "desc",
     },
@@ -107,7 +109,7 @@ export const addProjectMember = async (projectId, userId) => {
   return membership;
 };
 
-export const removeProjectMember = async (projectId, userId) => {
+export const removeProjectMember = async (projectId, userId, actorId = null) => {
   const membership = await prisma.projectMember.findUnique({
     where: {
       projectId_userId: {
@@ -121,25 +123,51 @@ export const removeProjectMember = async (projectId, userId) => {
     throw new Error("MEMBERSHIP_NOT_FOUND");
   }
 
-  await prisma.$transaction([
-    prisma.taskAssignee.deleteMany({
+  await prisma.$transaction(async (tx) => {
+    const existingAssignments = await tx.taskAssignee.findMany({
       where: {
         userId,
         task: {
           projectId,
         },
       },
-    }),
+      select: {
+        taskId: true,
+      },
+    });
 
-    prisma.projectMember.delete({
+    if (existingAssignments.length > 0) {
+      await tx.taskAssignee.deleteMany({
+        where: {
+          userId,
+          task: {
+            projectId,
+          },
+        },
+      });
+
+      await tx.taskHistory.createMany({
+        data: existingAssignments.map(({ taskId }) => ({
+          taskId,
+          actorId,
+          eventType: "UNASSIGNED",
+          metadata: {
+            userId,
+            reason: "Removed from project",
+          },
+        })),
+      });
+    }
+
+    await tx.projectMember.delete({
       where: {
         projectId_userId: {
           projectId,
           userId,
         },
       },
-    }),
-  ]);
+    });
+  });
 
   return { projectId, userId };
 };

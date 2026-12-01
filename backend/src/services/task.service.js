@@ -145,6 +145,9 @@ export async function getTask(taskId, user) {
         },
       },
       dependencies: {
+        where: {
+          blockedByTask: { deletedAt: null },
+        },
         include: {
           blockedByTask: {
             select: { id: true, title: true, status: true },
@@ -152,6 +155,9 @@ export async function getTask(taskId, user) {
         },
       },
       blockedBy: {
+        where: {
+          task: { deletedAt: null },
+        },
         include: {
           task: {
             select: { id: true, title: true, status: true },
@@ -230,7 +236,8 @@ export async function changeTaskStatus(taskId, newStatus, user) {
 
   if (
     task.status === "BLOCKED" &&
-    !["IN_PROGRESS", "IN_REVIEW"].includes(newStatus)
+    (!["IN_PROGRESS", "IN_REVIEW"].includes(newStatus) ||
+      (task.blockedFromStatus && newStatus !== task.blockedFromStatus))
   ) {
     throw new Error("INVALID_UNBLOCK_TRANSITION");
   }

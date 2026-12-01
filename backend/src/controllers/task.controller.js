@@ -1,4 +1,5 @@
 import * as taskService from "../services/task.service.js";
+import { getTaskErrorMessage } from "../utils/taskErrors.js";
 import {
   createTaskSchema,
   updateTaskSchema,
@@ -29,7 +30,8 @@ const handleError = (res, error) => {
   if (status) {
     return res.status(status).json({
       success: false,
-      message: error.message,
+      code: error.message,
+      message: getTaskErrorMessage(error.message),
     });
   }
 

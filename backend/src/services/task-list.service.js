@@ -14,7 +14,8 @@ export async function listTasks(filters, user) {
     limit,
   } = filters;
 
-  const now = new Date();
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
 
   // Only tasks from projects the user is authorized to access.
   const projectFilter = {
@@ -57,7 +58,7 @@ if (assigneeId) {
 
 if (overdue === "true") {
   conditions.push({
-    dueDate: { lt: now },
+    dueDate: { lt: startOfToday },
     status: { not: "DONE" },
   });
 }
@@ -115,7 +116,8 @@ export async function listMyTasks(filters, user) {
   const { search, status, priority, overdue, sortBy, order, page, limit } =
     filters;
 
-  const now = new Date();
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
 
   const conditions = [
     { deletedAt: null },
@@ -137,7 +139,7 @@ export async function listMyTasks(filters, user) {
 
   if (overdue === "true") {
     conditions.push({
-      dueDate: { lt: now },
+      dueDate: { lt: startOfToday },
       status: { not: "DONE" },
     });
   }
