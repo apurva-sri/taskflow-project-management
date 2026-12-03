@@ -16,19 +16,30 @@ import dashboardRoutes from "./routes/dashboard.routes.js";
 import historyRoutes from "./routes/history.routes.js";
 import commentRoutes from "./routes/comment.routes.js";
 import alertRoutes from "./routes/alert.routes.js";
+import { apiRateLimiter } from "./middleware/rateLimit.middleware.js";
+import { requestLogger } from "./middleware/logger.middleware.js";
 
 const PORT = process.env.PORT || 5000;
 const app = express();
 
-app.use(cors());
-app.use(express.json());
+app.set("trust proxy", 1);
+
+const allowedOrigins = (
+  process.env.CORS_ORIGIN || "http://localhost:5173"
+)
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: allowedOrigins,
     credentials: true,
   }),
 );
+app.use(express.json());
+app.use(requestLogger);
+app.use("/api", apiRateLimiter);
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
