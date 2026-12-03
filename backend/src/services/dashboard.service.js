@@ -58,7 +58,24 @@ export async function getDashboard(user) {
     statusBreakdown[task.status] = (statusBreakdown[task.status] || 0) + 1;
   }
 
+  const visibleUsers = await prisma.user.findMany({
+    where:
+      user.role === "MANAGER"
+        ? {}
+        : {
+            OR: [
+              { memberships: { some: { project: projectFilter } } },
+              { ownedProjects: { some: projectFilter } },
+            ],
+          },
+    select: { name: true },
+    orderBy: { name: "asc" },
+  });
+
   const assigneeBreakdown = {};
+  for (const member of visibleUsers) {
+    assigneeBreakdown[member.name] = 0;
+  }
   for (const task of tasks) {
     for (const assignment of task.assignees) {
       const name = assignment.user.name;

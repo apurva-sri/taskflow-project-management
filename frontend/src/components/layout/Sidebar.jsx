@@ -6,10 +6,12 @@ import {
   LayoutDashboard,
   ListChecks,
   ListTodo,
+  Users,
   X,
 } from "lucide-react";
 
 import { getAlerts } from "../../api/alert.api";
+import { useAuth } from "../../context/AuthContext";
 
 const navigation = [
   {
@@ -38,10 +40,17 @@ const navigation = [
     icon: Bell,
     showBadge: true,
   },
+  {
+    name: "Members",
+    path: "/members",
+    icon: Users,
+    managerOnly: true,
+  },
 ];
 
 const Sidebar = ({ mobileOpen, closeSidebar }) => {
   const location = useLocation();
+  const { user } = useAuth();
   const [alertCount, setAlertCount] = useState(0);
 
   const loadAlertCount = useCallback(async () => {
@@ -108,7 +117,9 @@ const Sidebar = ({ mobileOpen, closeSidebar }) => {
             Workspace
           </p>
 
-          {navigation.map(({ name, path, icon: Icon, showBadge }) => (
+          {navigation
+            .filter((item) => !item.managerOnly || user?.role === "MANAGER")
+            .map(({ name, path, icon: Icon, showBadge }) => (
             <NavLink
               key={path}
               to={path}

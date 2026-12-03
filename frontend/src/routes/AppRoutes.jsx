@@ -11,6 +11,7 @@ import TaskDetails from "../pages/TaskDetails";
 import Tasks from "../pages/Tasks";
 import MyTasks from "../pages/MyTasks";
 import Alerts from "../pages/Alerts";
+import Members from "../pages/Members";
 
 const DashboardWithLayout = () => (
   <AppLayout>
@@ -54,6 +55,12 @@ const AlertsWithLayout = () => (
   </AppLayout>
 );
 
+const MembersWithLayout = () => (
+  <AppLayout>
+    <Members />
+  </AppLayout>
+);
+
 const AppRoutes = () => {
   return (
     <Routes>
@@ -71,6 +78,7 @@ const AppRoutes = () => {
         <Route path="/tasks/:taskId" element={<TaskDetailsWithLayout />} />
         <Route path="/my-tasks" element={<MyTasksWithLayout />} />
         <Route path="/alerts" element={<AlertsWithLayout />} />
+        <Route path="/members" element={<MembersWithLayout />} />
       </Route>
 
       <Route path="*" element={<div>404 - Page not found</div>} />
