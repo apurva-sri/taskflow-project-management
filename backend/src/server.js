@@ -41,19 +41,6 @@ app.use(express.json());
 app.use(requestLogger);
 app.use("/api", apiRateLimiter);
 
-app.use("/api/auth", authRoutes);
-app.use("/api/users", userRoutes);
-app.use("/api/projects", projectRoutes);
-app.use("/api/dashboard", dashboardRoutes);
-app.use("/api", taskListRoutes);
-app.use("/api", myTasksRoutes);
-app.use("/api", bulkTaskRoutes);
-app.use("/api", taskExportRoutes);
-app.use("/api", taskRoutes);
-app.use("/api", historyRoutes);
-app.use("/api", commentRoutes);
-app.use("/api", alertRoutes);
-
 app.get("/api/health", async (req, res) => {
   try {
     await prisma.$queryRaw`SELECT 1`;
@@ -71,6 +58,19 @@ app.get("/api/health", async (req, res) => {
     });
   }
 });
+
+app.use("/api/auth", authRoutes);
+app.use("/api/users", userRoutes);
+app.use("/api/projects", projectRoutes);
+app.use("/api/dashboard", dashboardRoutes);
+app.use("/api", taskListRoutes);
+app.use("/api", myTasksRoutes);
+app.use("/api", bulkTaskRoutes);
+app.use("/api", taskExportRoutes);
+app.use("/api", taskRoutes);
+app.use("/api", historyRoutes);
+app.use("/api", commentRoutes);
+app.use("/api", alertRoutes);
 
 
 app.listen(PORT, () => {
