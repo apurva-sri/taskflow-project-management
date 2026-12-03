@@ -56,6 +56,10 @@ const Header = ({ onMenuClick }) => {
       return ["Overdue Alerts"];
     }
 
+    if (pathname === "/members") {
+      return ["Members"];
+    }
+
     return ["Workspace"];
   };
 
@@ -123,10 +127,10 @@ const Header = ({ onMenuClick }) => {
   };
 
   return (
-    <header className="flex h-16 items-center justify-between border-b border-neutral-200 bg-white px-4 sm:px-6">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-zinc-200 bg-white/95 px-4 backdrop-blur-sm sm:px-6">
       <button
         onClick={onMenuClick}
-        className="p-2 text-neutral-600 hover:bg-neutral-100 lg:hidden"
+        className="rounded-md p-2 text-zinc-600 hover:bg-zinc-100 lg:hidden"
         aria-label="Open navigation"
       >
         <Menu size={20} />
@@ -134,17 +138,17 @@ const Header = ({ onMenuClick }) => {
 
       {/* Dynamic Breadcrumb */}
       <div className="hidden items-center gap-2 text-sm lg:flex">
-        <span className="text-neutral-400">Workspace</span>
+        <span className="text-zinc-400">Workspace</span>
 
         {breadcrumbs.map((label, index) => (
           <div key={label} className="flex items-center gap-2">
-            <ChevronRight size={14} className="text-neutral-400" />
+            <ChevronRight size={14} className="text-zinc-400" />
 
             <span
               className={
                 index === breadcrumbs.length - 1
-                  ? "font-medium text-neutral-800"
-                  : "text-neutral-500"
+                  ? "font-medium text-zinc-900"
+                  : "text-zinc-500"
               }
             >
               {label}
@@ -153,62 +157,62 @@ const Header = ({ onMenuClick }) => {
         ))}
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-3.5">
         {/* Overdue Alerts Badge & Dropdown */}
         <div className="relative" ref={dropdownRef}>
           <button
             type="button"
             onClick={() => setDropdownOpen((prev) => !prev)}
-            className="relative flex h-9 w-9 items-center justify-center border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50"
+            className="relative flex h-9 w-9 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-600 transition hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900"
             aria-label="Overdue alerts"
             title="Overdue alerts"
           >
-            <Bell size={18} />
+            <Bell size={17} />
 
             {alerts.length > 0 && (
-              <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-semibold text-white">
+              <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-semibold tabular-nums text-white">
                 {alerts.length}
               </span>
             )}
           </button>
 
           {dropdownOpen && (
-            <div className="absolute right-0 z-50 mt-2 w-80 border border-neutral-200 bg-white shadow-lg sm:w-96">
-              <div className="flex items-center justify-between border-b border-neutral-200 px-4 py-3">
-                <span className="text-sm font-semibold">
+            <div className="absolute right-0 z-50 mt-2 w-80 rounded-lg border border-zinc-200 bg-white shadow-lg sm:w-96">
+              <div className="flex items-center justify-between border-b border-zinc-200 px-4 py-3">
+                <span className="text-sm font-semibold text-zinc-900">
                   Overdue Alerts ({alerts.length})
                 </span>
 
                 <Link
                   to="/alerts"
                   onClick={() => setDropdownOpen(false)}
-                  className="text-xs font-medium text-neutral-600 hover:text-neutral-900 hover:underline"
+                  className="text-xs font-medium text-blue-600 hover:underline"
                 >
                   View all
                 </Link>
               </div>
 
-              <div className="max-h-80 divide-y divide-neutral-100 overflow-y-auto">
+              <div className="max-h-80 divide-y divide-zinc-100 overflow-y-auto">
                 {alerts.length === 0 ? (
-                  <p className="px-4 py-6 text-center text-xs text-neutral-500">
+                  <p className="px-4 py-6 text-center text-xs text-zinc-500">
                     No overdue alerts.
                   </p>
                 ) : (
                   alerts.map((alert) => (
                     <div
                       key={alert.id}
-                      className="flex items-start justify-between gap-3 px-4 py-3"
+                      className="flex items-start justify-between gap-3 px-4 py-3 transition hover:bg-zinc-50"
                     >
                       <div className="min-w-0">
                         <Link
                           to={`/tasks/${alert.id}`}
                           onClick={() => setDropdownOpen(false)}
-                          className="block truncate text-sm font-medium text-neutral-900 hover:underline"
+                          className="block truncate text-sm font-medium text-zinc-900 hover:text-blue-600"
                         >
                           {alert.title}
                         </Link>
 
-                        <p className="mt-0.5 text-xs text-neutral-500">
+                        <p className="mt-0.5 text-xs text-zinc-500">
                           {alert.project?.key} ·{" "}
                           <span className="text-red-600">
                             Due {formatDate(alert.dueDate)}
@@ -221,7 +225,7 @@ const Header = ({ onMenuClick }) => {
                         onClick={() => handleDismiss(alert.id)}
                         disabled={dismissingId === alert.id}
                         title="Dismiss alert"
-                        className="shrink-0 border border-neutral-200 p-1.5 text-neutral-500 hover:bg-neutral-50 hover:text-neutral-900"
+                        className="shrink-0 rounded-md border border-zinc-200 p-1.5 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900"
                       >
                         <BellOff size={14} />
                       </button>
@@ -234,21 +238,21 @@ const Header = ({ onMenuClick }) => {
         </div>
 
         <div className="hidden text-right sm:block">
-          <p className="text-sm font-medium text-neutral-900">{user?.name}</p>
+          <p className="text-sm font-medium text-zinc-900">{user?.name}</p>
 
-          <p className="text-xs text-neutral-500">{user?.role}</p>
+          <p className="text-xs text-zinc-500">{user?.role}</p>
         </div>
 
-        <div className="flex h-9 w-9 items-center justify-center border border-neutral-200 bg-neutral-100 text-sm font-medium">
+        <div className="flex h-9 w-9 items-center justify-center rounded-full border border-zinc-200 bg-zinc-100 text-sm font-semibold text-zinc-800">
           {user?.name?.charAt(0)?.toUpperCase() || "U"}
         </div>
 
         <button
           onClick={handleLogout}
-          className="flex items-center gap-2 px-2 py-2 text-sm text-neutral-600 hover:text-red-600"
+          className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm text-zinc-600 transition hover:bg-red-50 hover:text-red-600"
           title="Logout"
         >
-          <LogOut size={18} />
+          <LogOut size={16} />
           <span className="hidden sm:inline">Logout</span>
         </button>
       </div>

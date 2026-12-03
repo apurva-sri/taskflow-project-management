@@ -7,9 +7,9 @@ const Button = ({
   className = "",
 }) => {
   const variants = {
-    primary: "bg-neutral-900 text-white hover:bg-neutral-800",
+    primary: "bg-zinc-900 text-white hover:bg-zinc-800 shadow-sm",
     secondary:
-      "border border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50",
+      "border border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 shadow-sm",
     danger: "border border-red-200 bg-white text-red-600 hover:bg-red-50",
   };
 
@@ -18,7 +18,7 @@ const Button = ({
       type={type}
       disabled={disabled}
       onClick={onClick}
-      className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/30 disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${className}`}
     >
       {children}
     </button>

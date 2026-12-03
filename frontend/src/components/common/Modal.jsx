@@ -3,19 +3,23 @@ const Modal = ({ open, title, subtitle, onClose, children }) => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 py-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/35 px-4 py-6 backdrop-blur-[2px]"
       onClick={(e) => {
         if (e.target === e.currentTarget && onClose) {
           onClose();
         }
       }}
     >
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto border border-neutral-200 bg-white p-6 shadow-xl">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg border border-zinc-200 bg-white p-6 shadow-lg">
         {(title || subtitle) && (
           <div className="mb-6">
-            {title && <h2 className="text-xl font-semibold">{title}</h2>}
+            {title && (
+              <h2 className="text-lg font-semibold tracking-tight text-zinc-900">
+                {title}
+              </h2>
+            )}
             {subtitle && (
-              <p className="mt-1 text-sm text-neutral-500">{subtitle}</p>
+              <p className="mt-1 text-sm text-zinc-500">{subtitle}</p>
             )}
           </div>
         )}

@@ -17,7 +17,7 @@ export const STATUS_LABELS = {
 };
 
 export const STATUS_STYLES = {
-  BACKLOG: "border-neutral-200 bg-neutral-50 text-neutral-700",
+  BACKLOG: "border-zinc-200 bg-zinc-100 text-zinc-700",
   IN_PROGRESS: "border-blue-200 bg-blue-50 text-blue-700",
   IN_REVIEW: "border-amber-200 bg-amber-50 text-amber-800",
   DONE: "border-emerald-200 bg-emerald-50 text-emerald-700",
@@ -32,8 +32,8 @@ export const PRIORITY_LABELS = {
 };
 
 export const PRIORITY_STYLES = {
-  LOW: "border-neutral-200 bg-neutral-50 text-neutral-600",
-  MEDIUM: "border-neutral-300 bg-white text-neutral-800",
+  LOW: "border-zinc-200 bg-zinc-50 text-zinc-600",
+  MEDIUM: "border-sky-200 bg-sky-50 text-sky-700",
   HIGH: "border-amber-200 bg-amber-50 text-amber-800",
   URGENT: "border-red-200 bg-red-50 text-red-700",
 };

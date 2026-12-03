@@ -105,30 +105,35 @@ const Members = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-3 text-sm text-neutral-600">
-          <span className="border border-neutral-200 bg-white px-3 py-1.5">
-            Total: <strong className="text-neutral-900">{members.length}</strong>
+        <div className="flex items-center gap-2.5 text-sm text-zinc-600">
+          <span className="rounded-md border border-zinc-200 bg-white px-3 py-1.5 shadow-sm">
+            Total:{" "}
+            <strong className="tabular-nums text-zinc-900">
+              {members.length}
+            </strong>
           </span>
-          <span className="border border-neutral-200 bg-white px-3 py-1.5">
+          <span className="rounded-md border border-zinc-200 bg-white px-3 py-1.5 shadow-sm">
             0 Tasks:{" "}
-            <strong className="text-neutral-900">{availableCount}</strong>
+            <strong className="tabular-nums text-zinc-900">
+              {availableCount}
+            </strong>
           </span>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col gap-3 border border-neutral-200 bg-white p-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 rounded-lg border border-zinc-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center">
         <div className="relative flex-1">
           <Search
             size={16}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400"
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"
           />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by name or email..."
-            className="w-full border border-neutral-300 py-2 pl-9 pr-3 text-sm outline-none transition focus:border-neutral-900"
+            className="w-full rounded-md border border-zinc-300 py-2 pl-9 pr-3 text-sm outline-none transition focus:border-blue-600"
           />
         </div>
 
@@ -136,7 +141,7 @@ const Members = () => {
           value={roleFilter}
           onChange={(e) => setRoleFilter(e.target.value)}
           aria-label="Filter by role"
-          className="border border-neutral-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-neutral-900"
+          className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-blue-600"
         >
           <option value="ALL">All roles</option>
           <option value="MANAGER">Managers</option>
@@ -147,7 +152,7 @@ const Members = () => {
           value={workloadFilter}
           onChange={(e) => setWorkloadFilter(e.target.value)}
           aria-label="Filter by workload"
-          className="border border-neutral-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-neutral-900"
+          className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-blue-600"
         >
           <option value="ALL">All workloads</option>
           <option value="UNASSIGNED">0 assigned tasks</option>
@@ -156,16 +161,16 @@ const Members = () => {
       </div>
 
       {/* Members Table */}
-      <div className="overflow-x-auto border border-neutral-200 bg-white">
+      <div className="overflow-x-auto rounded-lg border border-zinc-200 bg-white shadow-sm">
         {filteredMembers.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-2 py-12 text-center text-sm text-neutral-500">
-            <Users size={24} className="text-neutral-400" />
+          <div className="flex flex-col items-center justify-center gap-2 py-12 text-center text-sm text-zinc-500">
+            <Users size={24} className="text-zinc-400" />
             <p>No members match the current filters.</p>
           </div>
         ) : (
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-neutral-200 bg-neutral-50 text-xs font-medium uppercase tracking-wider text-neutral-500">
+              <tr className="border-b border-zinc-200 bg-zinc-50 text-xs font-medium uppercase tracking-wider text-zinc-500">
                 <th className="px-5 py-3">Member</th>
                 <th className="px-5 py-3">Role</th>
                 <th className="px-5 py-3">Assigned Tasks</th>
@@ -179,20 +184,29 @@ const Members = () => {
                 return (
                   <tr
                     key={member.id}
-                    className="border-b border-neutral-100 last:border-none hover:bg-neutral-50"
+                    className="border-b border-zinc-100 last:border-none hover:bg-zinc-50/70"
                   >
                     <td className="px-5 py-3.5">
-                      <p className="font-medium text-neutral-900">
-                        {member.name}
-                      </p>
-                      <p className="text-xs text-neutral-500">{member.email}</p>
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-zinc-200 bg-zinc-100 text-xs font-semibold text-zinc-700">
+                          {member.name.charAt(0).toUpperCase()}
+                        </span>
+                        <div>
+                          <p className="font-medium text-zinc-900">
+                            {member.name}
+                          </p>
+                          <p className="text-xs text-zinc-500">
+                            {member.email}
+                          </p>
+                        </div>
+                      </div>
                     </td>
                     <td className="px-5 py-3.5">
                       <span
-                        className={`inline-block px-2 py-0.5 text-xs font-medium ${
+                        className={`inline-block rounded-md px-2 py-0.5 text-xs font-medium ${
                           member.role === "MANAGER"
-                            ? "bg-neutral-900 text-white"
-                            : "bg-neutral-100 text-neutral-700"
+                            ? "bg-zinc-900 text-white"
+                            : "border border-zinc-200 bg-zinc-100 text-zinc-700"
                         }`}
                       >
                         {member.role}
@@ -200,17 +214,17 @@ const Members = () => {
                     </td>
                     <td className="px-5 py-3.5">
                       <div className="flex items-center gap-2">
-                        <span className="font-medium text-neutral-900">
+                        <span className="font-semibold tabular-nums text-zinc-900">
                           {taskCount}
                         </span>
                         {taskCount === 0 && (
-                          <span className="bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
+                          <span className="rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
                             Available
                           </span>
                         )}
                       </div>
                     </td>
-                    <td className="px-5 py-3.5 text-neutral-500">
+                    <td className="px-5 py-3.5 tabular-nums text-zinc-500">
                       {formatJoinedDate(member.createdAt)}
                     </td>
                   </tr>

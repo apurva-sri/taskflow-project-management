@@ -6,7 +6,7 @@ const AppLayout = ({ children }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-neutral-50">
+    <div className="min-h-screen bg-zinc-50 text-zinc-900">
       <Sidebar
         mobileOpen={mobileOpen}
         closeSidebar={() => setMobileOpen(false)}
