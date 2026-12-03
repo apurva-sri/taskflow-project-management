@@ -128,11 +128,11 @@ Initially, manually running a seed script provided control over manager account 
 During development, I changed the manager account creation approach. Instead of relying only on a seed script to create manager accounts one by one, I implemented a separate manager registration endpoint.
 
 The application now has:
-- A separate endpoint for manager account creation.
-- A normal registration endpoint for members.
-- A shared login endpoint for both managers and members.
+- A separate, manager-only endpoint (`POST /api/users/managers`, protected by `authenticate` + `authorizeRoles("MANAGER")`) so an existing manager can create another manager directly from the **Members** page (`/members`).
+- A public registration endpoint (`POST /api/auth/register`) locked to the `MEMBER` role.
+- A shared login endpoint (`POST /api/auth/login`) for both managers and members.
 
-The manager registration endpoint is intended for authorized higher-level users. Both roles use the same login process, and the authenticated user's role determines their permissions.
+The initial manager is seeded via `npm run seed:manager`, and from there any authenticated manager can provision additional managers without running CLI scripts. Both roles use the same login process, and the authenticated user's role determines their permissions.
 
 **Reason for the change:**
 The separate manager registration endpoint makes manager account creation more convenient while maintaining a distinction between manager and member registration.

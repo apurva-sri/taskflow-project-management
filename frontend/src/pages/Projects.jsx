@@ -13,6 +13,7 @@ import {
 } from "../api/project.api";
 
 import Button from "../components/common/Button";
+import { extractAuthError } from "../utils/authErrors";
 
 const initialForm = {
   key: "",
@@ -117,7 +118,7 @@ const Projects = () => {
 
       await fetchProjects();
     } catch (err) {
-      setFormError(err.response?.data?.message || "Unable to save project.");
+      setFormError(extractAuthError(err, "Unable to save project."));
     } finally {
       setSaving(false);
     }
