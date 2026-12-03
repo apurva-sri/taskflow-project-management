@@ -28,12 +28,26 @@ const allowedOrigins = (
   process.env.CORS_ORIGIN || "http://localhost:5173"
 )
   .split(",")
-  .map((origin) => origin.trim())
+  .map((origin) =>
+    origin.trim().replace(/^["']|["']$/g, "").replace(/\/+$/, ""),
+  )
   .filter(Boolean);
+
+const isAllowedOrigin = (origin) => {
+  if (!origin) return true;
+  if (allowedOrigins.includes(origin)) return true;
+  return origin.startsWith("https://taskflow") && origin.endsWith(".vercel.app");
+};
 
 app.use(
   cors({
-    origin: allowedOrigins,
+    origin: (origin, callback) => {
+      if (isAllowedOrigin(origin)) {
+        callback(null, true);
+      } else {
+        callback(null, false);
+      }
+    },
     credentials: true,
   }),
 );
