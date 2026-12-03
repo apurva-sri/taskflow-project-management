@@ -5,7 +5,7 @@ import { generateToken } from "../utils/token.js";
 
 const SALT_ROUNDS = 12;
 
-export const registerUser = async ({ name, email, password }) => {
+export const registerUser = async ({ name, email, password, role = "MEMBER" }) => {
   const normalizedEmail = email.toLowerCase().trim();
 
   const existingUser = await prisma.user.findUnique({
@@ -25,6 +25,7 @@ export const registerUser = async ({ name, email, password }) => {
       name: name.trim(),
       email: normalizedEmail,
       passwordHash,
+      role,
     },
     select: {
       id: true,

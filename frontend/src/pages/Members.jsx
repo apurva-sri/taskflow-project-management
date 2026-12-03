@@ -1,8 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { Search, Users } from "lucide-react";
+import { Search, UserPlus, Users } from "lucide-react";
 
-import { getUsers } from "../api/user.api";
+import { createManager, getUsers } from "../api/user.api";
 import { useAuth } from "../context/AuthContext";
+import Button from "../components/common/Button";
+import Modal from "../components/common/Modal";
+import PasswordInput from "../components/auth/PasswordInput";
+import { extractAuthError } from "../utils/authErrors";
 
 const formatJoinedDate = (dateString) => {
   if (!dateString) return "—";
@@ -24,6 +28,15 @@ const Members = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState("ALL");
   const [workloadFilter, setWorkloadFilter] = useState("ALL");
+  const [modalOpen, setModalOpen] = useState(false);
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    password: "",
+  });
+  const [formError, setFormError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
 
   useEffect(() => {
     if (!isManager) {
@@ -71,6 +84,45 @@ const Members = () => {
     [members],
   );
 
+  const openCreateModal = () => {
+    setFormData({ name: "", email: "", password: "" });
+    setFormError("");
+    setModalOpen(true);
+  };
+
+  const handleFormChange = (e) => {
+    setFormData((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value,
+    }));
+  };
+
+  const handleCreateManager = async (e) => {
+    e.preventDefault();
+    setFormError("");
+    setSubmitting(true);
+
+    try {
+      const res = await createManager(formData);
+      const newManager = {
+        ...res.user,
+        assignedTaskCount: 0,
+      };
+
+      setMembers((prev) =>
+        [...prev, newManager].sort((a, b) => a.name.localeCompare(b.name)),
+      );
+      setModalOpen(false);
+      setSuccessMessage(`Manager account created for ${res.user.email}.`);
+    } catch (err) {
+      setFormError(
+        extractAuthError(err, "Failed to create manager account."),
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   if (!isManager) {
     return (
       <div className="border border-neutral-200 bg-white p-6 text-sm text-neutral-600">
@@ -105,7 +157,7 @@ const Members = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 text-sm text-zinc-600">
+        <div className="flex flex-wrap items-center gap-2.5 text-sm text-zinc-600">
           <span className="rounded-md border border-zinc-200 bg-white px-3 py-1.5 shadow-sm">
             Total:{" "}
             <strong className="tabular-nums text-zinc-900">
@@ -118,8 +170,25 @@ const Members = () => {
               {availableCount}
             </strong>
           </span>
+          <Button onClick={openCreateModal}>
+            <UserPlus size={16} />
+            Add Manager
+          </Button>
         </div>
       </div>
+
+      {successMessage && (
+        <div className="flex items-center justify-between rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          <span>{successMessage}</span>
+          <button
+            type="button"
+            onClick={() => setSuccessMessage("")}
+            className="text-xs font-medium text-emerald-700 hover:underline"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {/* Filters */}
       <div className="flex flex-col gap-3 rounded-lg border border-zinc-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center">
@@ -234,6 +303,82 @@ const Members = () => {
           </table>
         )}
       </div>
+
+      <Modal
+        open={modalOpen}
+        title="Add Manager"
+        subtitle="Create a new workspace account with the MANAGER role."
+        onClose={() => !submitting && setModalOpen(false)}
+      >
+        <form onSubmit={handleCreateManager} className="space-y-4">
+          <div>
+            <label
+              htmlFor="manager-name"
+              className="mb-1.5 block text-sm font-medium text-zinc-800"
+            >
+              Full name
+            </label>
+            <input
+              id="manager-name"
+              name="name"
+              type="text"
+              required
+              minLength={2}
+              value={formData.name}
+              onChange={handleFormChange}
+              placeholder="Alex Morgan"
+              className="w-full rounded-md border border-zinc-300 px-3 py-2.5 text-sm outline-none transition focus:border-blue-600"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="manager-email"
+              className="mb-1.5 block text-sm font-medium text-zinc-800"
+            >
+              Email
+            </label>
+            <input
+              id="manager-email"
+              name="email"
+              type="email"
+              required
+              value={formData.email}
+              onChange={handleFormChange}
+              placeholder="alex@company.com"
+              className="w-full rounded-md border border-zinc-300 px-3 py-2.5 text-sm outline-none transition focus:border-blue-600"
+            />
+          </div>
+
+          <PasswordInput
+            id="manager-password"
+            value={formData.password}
+            onChange={handleFormChange}
+            minLength={8}
+            autoComplete="new-password"
+            placeholder="At least 8 characters"
+          />
+
+          {formError && (
+            <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+              {formError}
+            </div>
+          )}
+
+          <div className="flex justify-end gap-2.5 pt-2">
+            <Button
+              variant="secondary"
+              disabled={submitting}
+              onClick={() => setModalOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" disabled={submitting}>
+              {submitting ? "Creating..." : "Create Manager"}
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };
